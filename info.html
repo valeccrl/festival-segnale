@@ -27,6 +27,18 @@
   </header>
 
   <main id="contenuto" class="container">
+    <!-- Sezione Meteo a Torino adesso -->
+    <section class="content-section" aria-labelledby="titolo-meteo">
+      <h2 id="titolo-meteo">Meteo a Torino adesso</h2>
+      <p class="reading-text">Rilevazione attuale per la giornata di oggi a Torino: non rappresenta la previsione per le date del festival.</p>
+      <div id="meteo-torino" class="reading-text" aria-live="polite">
+        <p id="stato-meteo">Caricamento dati meteo in corso...</p>
+      </div>
+      <p class="event-meta">
+        Dati meteo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, licenza CC BY 4.0
+      </p>
+    </section>
+
     <section class="content-section" aria-labelledby="titolo-info">
       <p class="eyebrow">Torino</p>
       <h1 id="titolo-info">Luoghi</h1>
@@ -132,6 +144,68 @@
         enabled: true,
       },
     });
+  </script>
+  <script>
+    (async function caricaMeteoTorino() {
+      const contenitoreMeteo = document.getElementById("meteo-torino");
+      const statoMeteo = document.getElementById("stato-meteo");
+      const urlMeteo = "https://api.open-meteo.com/v1/forecast?latitude=45.0703&longitude=7.6869&current=temperature_2m,wind_speed_10m&timezone=Europe%2FRome";
+
+      try {
+        const risposta = await fetch(urlMeteo);
+        if (!risposta.ok) {
+          throw new Error("Risposta HTTP non valida");
+        }
+
+        const dati = await risposta.json();
+        const corrente = dati && dati.current;
+        const unita = dati && dati.current_units;
+
+        if (!corrente) {
+          throw new Error("Dati meteo non disponibili");
+        }
+
+        const tempUnita = (unita && unita.temperature_2m) || "°C";
+        const ventoUnita = (unita && unita.wind_speed_10m) || "km/h";
+
+        let oraFormattata = corrente.time || "";
+        if (corrente.time) {
+          const dataObj = new Date(corrente.time);
+          if (!Number.isNaN(dataObj.getTime())) {
+            oraFormattata = new Intl.DateTimeFormat("it-IT", {
+              dateStyle: "short",
+              timeStyle: "short",
+              timeZone: "Europe/Rome"
+            }).format(dataObj);
+          }
+        }
+
+        contenitoreMeteo.innerHTML = "";
+
+        const elenco = document.createElement("ul");
+        elenco.className = "venues";
+
+        const voceTemp = document.createElement("li");
+        voceTemp.innerHTML = `<strong>Temperatura:</strong> ${corrente.temperature_2m} ${tempUnita}`;
+
+        const voceVento = document.createElement("li");
+        voceVento.innerHTML = `<strong>Vento:</strong> ${corrente.wind_speed_10m} ${ventoUnita}`;
+
+        const voceOra = document.createElement("li");
+        voceOra.innerHTML = `<strong>Aggiornamento dato:</strong> ${oraFormattata}`;
+
+        elenco.appendChild(voceTemp);
+        elenco.appendChild(voceVento);
+        elenco.appendChild(voceOra);
+        contenitoreMeteo.appendChild(elenco);
+      } catch (errore) {
+        if (statoMeteo) {
+          statoMeteo.textContent = "Al momento non è possibile leggere i dati meteo di Torino. Il resto della pagina resta disponibile.";
+        } else {
+          contenitoreMeteo.textContent = "Al momento non è possibile leggere i dati meteo di Torino. Il resto della pagina resta disponibile.";
+        }
+      }
+    })();
   </script>
 </body>
 </html>

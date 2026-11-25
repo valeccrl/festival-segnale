@@ -15,7 +15,6 @@
     <div class="container">
       <a class="brand" href="index.html">Segnale<span>Festival di design</span></a>
       <nav aria-label="Navigazione principale">
-        <!-- Da completare: collegare questa voce alla Home. -->
         <a href="index.html">Home</a>
         <a href="programma.html" aria-current="page">Programma</a>
         <a href="info.html">Info e luoghi</a>
@@ -33,68 +32,213 @@
 
     <section class="content-section" aria-labelledby="titolo-eventi">
       <h2 id="titolo-eventi">Gli appuntamenti</h2>
-      <div class="event-grid">
-        <article class="event-card">
-          <img src="assets/lettere-in-movimento.svg" alt="Lettere geometriche disposte su una griglia" width="900" height="600">
-          <div class="event-body">
-            <p class="event-meta">Venerdì 12 giugno · 10:00 · Incontro</p>
-            <h3>Lettere in movimento</h3>
-            <p>Come cambia un messaggio quando cambiano le lettere? Un incontro su tipografia, ritmo e comunicazione visiva.</p>
-            <p class="event-place"><strong>Sede:</strong> Officina Nord</p>
-          </div>
-        </article>
-        <article class="event-card">
-          <img src="assets/materia-seconda.svg" alt="Forme sovrapposte che richiamano campioni di materiali" width="900" height="600">
-          <div class="event-body">
-            <p class="event-meta">Venerdì 12 giugno · 14:00 · Laboratorio</p>
-            <h3>Materia seconda</h3>
-            <p>Un laboratorio per osservare materiali di recupero e immaginare nuovi utilizzi attraverso piccoli esperimenti.</p>
-            <p class="event-place"><strong>Sede:</strong> Spazio Forma</p>
-          </div>
-        </article>
-        <article class="event-card">
-  <img src="assets/citta-manifesto.svg" alt="Rettangoli colorati compongono una città astratta." width="900" height="600">
-  <div class="event-body">
-    <p class="event-meta">Venerdì 12 giugno · 17:00 · Mostra</p>
-    <h3>La città in un manifesto</h3>
-    <p>Una raccolta di manifesti immaginari racconta quartieri, incontri e abitudini della città attraverso forme e colori.</p>
-    <p class="event-place"><strong>Sede:</strong> Cortile Comune</p>
-  </div>
-</article>
-
-<article class="event-card">
-  <img src="assets/oggetti-dialogo.svg" alt="Due forme geometriche si fronteggiano sopra una linea comune." width="900" height="600">
-  <div class="event-body">
-    <p class="event-meta">Sabato 13 giugno · 10:00 · Incontro</p>
-    <h3>Oggetti in dialogo</h3>
-    <p>Designer e artigiani discutono come nascono gli oggetti quotidiani, tra funzione, cura dei dettagli e possibilità di riparazione.</p>
-    <p class="event-place"><strong>Sede:</strong> Officina Nord</p>
-  </div>
-</article>
-
-<article class="event-card">
-  <img src="assets/mappe-abitare.svg" alt="Un percorso collega tre punti su una mappa geometrica." width="900" height="600">
-  <div class="event-body">
-    <p class="event-meta">Sabato 13 giugno · 14:00 · Laboratorio</p>
-    <h3>Mappe da abitare</h3>
-    <p>Disegniamo una mappa fatta di percorsi, punti di incontro e luoghi da riscoprire, partendo dall'esperienza di chi li attraversa.</p>
-    <p class="event-place"><strong>Sede:</strong> Spazio Forma</p>
-  </div>
-</article>
-
-<article class="event-card">
-  <img src="assets/progettare-insieme.svg" alt="Moduli di colori diversi si incastrano in una composizione comune." width="900" height="600">
-  <div class="event-body">
-    <p class="event-meta">Sabato 13 giugno · 17:00 · Mostra</p>
-    <h3>Progettare insieme</h3>
-    <p>Una selezione di progetti collettivi mostra come idee diverse possano diventare un risultato condiviso.</p>
-    <p class="event-place"><strong>Sede:</strong> Cortile Comune</p>
-  </div>
-</article>
-      </div>
+      <p id="stato-programma" class="reading-text" role="status" aria-live="polite">Caricamento del programma in corso...</p>
+      <div id="lista-eventi" class="event-grid"></div>
     </section>
   </main>
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+
+ <script>
+    const statoEl = document.getElementById("stato-programma");
+    const grigliaEl = document.getElementById("lista-eventi");
+
+    const SEDI_FALLBACK = [
+      { id: 1, nome: "Officina Nord", indirizzo: "Torino" },
+      { id: 2, nome: "Spazio Forma", indirizzo: "Torino" },
+      { id: 3, nome: "Cortile Comune", indirizzo: "Torino" }
+    ];
+
+    const EVENTI_FALLBACK = [
+      {
+        id: 1,
+        titolo: "Lettere in movimento",
+        data: "2026-06-12",
+        orario: "10:00",
+        categoria: "Incontro",
+        descrizione: "Come cambia un messaggio quando cambiano le lettere? Un incontro su tipografia, ritmo e comunicazione visiva.",
+        immagine: "assets/lettere-in-movimento.svg",
+        immagine_alt: "Lettere geometriche disposte su una griglia",
+        sede_id: 1
+      },
+      {
+        id: 2,
+        titolo: "Materia seconda",
+        data: "2026-06-12",
+        orario: "14:00",
+        categoria: "Laboratorio",
+        descrizione: "Un laboratorio per osservare materiali di recupero e immaginare nuovi utilizzi attraverso piccoli esperimenti.",
+        immagine: "assets/materia-seconda.svg",
+        immagine_alt: "Forme sovrapposte che richiamano campioni di materiali",
+        sede_id: 2
+      },
+      {
+        id: 3,
+        titolo: "La città in un manifesto",
+        data: "2026-06-12",
+        orario: "17:00",
+        categoria: "Mostra",
+        descrizione: "Una raccolta di manifesti immaginari racconta quartieri, incontri e abitudini della città attraverso forme e colori.",
+        immagine: "assets/citta-manifesto.svg",
+        immagine_alt: "Rettangoli colorati compongono una città astratta.",
+        sede_id: 3
+      },
+      {
+        id: 4,
+        titolo: "Oggetti in dialogo",
+        data: "2026-06-13",
+        orario: "10:00",
+        categoria: "Incontro",
+        descrizione: "Designer e artigiani discutono come nascono gli oggetti quotidiani, tra funzione, cura dei dettagli e possibilità di riparazione.",
+        immagine: "assets/oggetti-dialogo.svg",
+        immagine_alt: "Due forme geometriche si fronteggiano sopra una linea comune.",
+        sede_id: 1
+      },
+      {
+        id: 5,
+        titolo: "Mappe da abitare",
+        data: "2026-06-13",
+        orario: "14:00",
+        categoria: "Laboratorio",
+        descrizione: "Disegniamo una mappa fatta di percorsi, punti di incontro e luoghi da riscoprire, partendo dall'esperienza di chi li attraversa.",
+        immagine: "assets/mappe-abitare.svg",
+        immagine_alt: "Un percorso collega tre punti su una mappa geometrica.",
+        sede_id: 2
+      },
+      {
+        id: 6,
+        titolo: "Progettare insieme",
+        data: "2026-06-13",
+        orario: "17:00",
+        categoria: "Mostra",
+        descrizione: "Una selezione di progetti collettivi mostra come idee diverse possano diventare un risultato condiviso.",
+        immagine: "assets/progettare-insieme.svg",
+        immagine_alt: "Moduli di colori diversi si incastrano in una composizione comune.",
+        sede_id: 3
+      }
+    ];
+
+    function formattaData(dataIso) {
+      if (!dataIso) return "";
+      const parti = dataIso.split("-").map(Number);
+      if (parti.length !== 3 || parti.some(Number.isNaN)) return dataIso;
+
+      const dataObj = new Date(Date.UTC(parti[0], parti[1] - 1, parti[2]));
+      const formattata = new Intl.DateTimeFormat("it-IT", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC"
+      }).format(dataObj);
+
+      return formattata.charAt(0).toUpperCase() + formattata.slice(1);
+    }
+
+    function creaCardEvento(evento, mappaSedi) {
+      const card = document.createElement("article");
+      card.className = "event-card";
+
+      if (evento.immagine) {
+        const img = document.createElement("img");
+        img.src = evento.immagine;
+        img.alt = evento.immagine_alt || evento.titolo || "";
+        img.width = 900;
+        img.height = 600;
+        card.appendChild(img);
+      }
+
+      const body = document.createElement("div");
+      body.className = "event-body";
+
+      const meta = document.createElement("p");
+      meta.className = "event-meta";
+      const partiMeta = [
+        formattaData(evento.data),
+        evento.orario,
+        evento.categoria
+      ].filter(Boolean);
+      meta.textContent = partiMeta.join(" · ");
+
+      const titolo = document.createElement("h3");
+      titolo.textContent = evento.titolo || "Appuntamento";
+
+      const descrizione = document.createElement("p");
+      descrizione.textContent = evento.descrizione || "";
+
+      const luogo = document.createElement("p");
+      luogo.className = "event-place";
+      const etichettaSede = document.createElement("strong");
+      etichettaSede.textContent = "Sede: ";
+      const sedeTrovata = mappaSedi.get(evento.sede_id);
+      const nomeSede = sedeTrovata && sedeTrovata.nome ? sedeTrovata.nome : "Sede da definire";
+      luogo.appendChild(etichettaSede);
+      luogo.appendChild(document.createTextNode(nomeSede));
+
+      body.appendChild(meta);
+      body.appendChild(titolo);
+      body.appendChild(descrizione);
+      body.appendChild(luogo);
+      card.appendChild(body);
+
+      return card;
+    }
+
+    function renderizzaProgramma(eventi, sedi) {
+      if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
+        throw new Error("Formato dati non valido.");
+      }
+
+      if (eventi.length === 0) {
+        statoEl.textContent = "Al momento non ci sono eventi in programma.";
+        return;
+      }
+
+      const mappaSedi = new Map();
+      for (const sede of sedi) {
+        if (sede && sede.id !== undefined) {
+          mappaSedi.set(sede.id, sede);
+        }
+      }
+
+      statoEl.textContent = "";
+      const frammento = document.createDocumentFragment();
+      for (const evento of eventi) {
+        frammento.appendChild(creaCardEvento(evento, mappaSedi));
+      }
+      grigliaEl.appendChild(frammento);
+    }
+
+    async function caricaProgramma() {
+      statoEl.textContent = "Caricamento del programma in corso...";
+      grigliaEl.innerHTML = "";
+
+      try {
+        const [resEventi, resSedi] = await Promise.all([
+          fetch("dati/eventi.json"),
+          fetch("dati/sedi.json")
+        ]);
+
+        if (!resEventi.ok || !resSedi.ok) {
+          throw new Error("Errore nel caricamento dei file dati.");
+        }
+
+        const [eventi, sedi] = await Promise.all([
+          resEventi.json(),
+          resSedi.json()
+        ]);
+
+        renderizzaProgramma(eventi, sedi);
+      } catch (errore) {
+        if (window.location.protocol === "file:") {
+          renderizzaProgramma(EVENTI_FALLBACK, SEDI_FALLBACK);
+          return;
+        }
+        grigliaEl.innerHTML = "";
+        statoEl.textContent = "Impossibile caricare il programma in questo momento. Verifica i file dati o avvia la pagina tramite un server locale.";
+      }
+    }
+
+    caricaProgramma();
+  </script>
 </body>
 </html>

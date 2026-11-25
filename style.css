@@ -3,10 +3,10 @@
 
 /* Scelte comuni: ogni regola usa var() per richiamarne il valore. */
 :root {
-  --colore-primario: #1f5a7a;
-  --colore-primario-scuro: #17435b;
+  --colore-primario: #01B2DB;
+  --colore-primario-scuro: #FE0034;
   --colore-sfondo: #f5f2e9;
-  --colore-testo: #202923;
+  --colore-testo: #FD5DB3;
   --font-testo: Arial, Helvetica, sans-serif;
   /* Applichiamo Bricolage Grotesque ai titoli, con la riserva sans-serif */
   --font-titoli: "Bricolage Grotesque", Arial, Helvetica, sans-serif;
