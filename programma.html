@@ -39,88 +39,19 @@
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
 
- <script>
+  <!-- Papa Parse da CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  
+  <script>
     const statoEl = document.getElementById("stato-programma");
     const grigliaEl = document.getElementById("lista-eventi");
-
-    const SEDI_FALLBACK = [
-      { id: 1, nome: "Officina Nord", indirizzo: "Torino" },
-      { id: 2, nome: "Spazio Forma", indirizzo: "Torino" },
-      { id: 3, nome: "Cortile Comune", indirizzo: "Torino" }
-    ];
-
-    const EVENTI_FALLBACK = [
-      {
-        id: 1,
-        titolo: "Lettere in movimento",
-        data: "2026-06-12",
-        orario: "10:00",
-        categoria: "Incontro",
-        descrizione: "Come cambia un messaggio quando cambiano le lettere? Un incontro su tipografia, ritmo e comunicazione visiva.",
-        immagine: "assets/lettere-in-movimento.svg",
-        immagine_alt: "Lettere geometriche disposte su una griglia",
-        sede_id: 1
-      },
-      {
-        id: 2,
-        titolo: "Materia seconda",
-        data: "2026-06-12",
-        orario: "14:00",
-        categoria: "Laboratorio",
-        descrizione: "Un laboratorio per osservare materiali di recupero e immaginare nuovi utilizzi attraverso piccoli esperimenti.",
-        immagine: "assets/materia-seconda.svg",
-        immagine_alt: "Forme sovrapposte che richiamano campioni di materiali",
-        sede_id: 2
-      },
-      {
-        id: 3,
-        titolo: "La città in un manifesto",
-        data: "2026-06-12",
-        orario: "17:00",
-        categoria: "Mostra",
-        descrizione: "Una raccolta di manifesti immaginari racconta quartieri, incontri e abitudini della città attraverso forme e colori.",
-        immagine: "assets/citta-manifesto.svg",
-        immagine_alt: "Rettangoli colorati compongono una città astratta.",
-        sede_id: 3
-      },
-      {
-        id: 4,
-        titolo: "Oggetti in dialogo",
-        data: "2026-06-13",
-        orario: "10:00",
-        categoria: "Incontro",
-        descrizione: "Designer e artigiani discutono come nascono gli oggetti quotidiani, tra funzione, cura dei dettagli e possibilità di riparazione.",
-        immagine: "assets/oggetti-dialogo.svg",
-        immagine_alt: "Due forme geometriche si fronteggiano sopra una linea comune.",
-        sede_id: 1
-      },
-      {
-        id: 5,
-        titolo: "Mappe da abitare",
-        data: "2026-06-13",
-        orario: "14:00",
-        categoria: "Laboratorio",
-        descrizione: "Disegniamo una mappa fatta di percorsi, punti di incontro e luoghi da riscoprire, partendo dall'esperienza di chi li attraversa.",
-        immagine: "assets/mappe-abitare.svg",
-        immagine_alt: "Un percorso collega tre punti su una mappa geometrica.",
-        sede_id: 2
-      },
-      {
-        id: 6,
-        titolo: "Progettare insieme",
-        data: "2026-06-13",
-        orario: "17:00",
-        categoria: "Mostra",
-        descrizione: "Una selezione di progetti collettivi mostra come idee diverse possano diventare un risultato condiviso.",
-        immagine: "assets/progettare-insieme.svg",
-        immagine_alt: "Moduli di colori diversi si incastrano in una composizione comune.",
-        sede_id: 3
-      }
-    ];
+    
+    const URL_EVENTI_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSMe7i0nCCWrAEr3FfMLSQYXTnUAdcIOz9ZMhWOpV48noejta37dqurCiwzMqrkex4lcjEGyLn-fYnv/pub?gid=762180264&single=true&output=csv";
+    const URL_SEDI_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSMe7i0nCCWrAEr3FfMLSQYXTnUAdcIOz9ZMhWOpV48noejta37dqurCiwzMqrkex4lcjEGyLn-fYnv/pub?gid=699118753&single=true&output=csv";
 
     function formattaData(dataIso) {
       if (!dataIso) return "";
-      const parti = dataIso.split("-").map(Number);
+      const parti = dataIso.trim().split("-").map(Number);
       if (parti.length !== 3 || parti.some(Number.isNaN)) return dataIso;
 
       const dataObj = new Date(Date.UTC(parti[0], parti[1] - 1, parti[2]));
@@ -134,14 +65,28 @@
       return formattata.charAt(0).toUpperCase() + formattata.slice(1);
     }
 
+    function analizzaCsv(testoCsv) {
+      const risultato = Papa.parse(testoCsv, {
+        header: true,
+        skipEmptyLines: true,
+        transformHeader: (intestazione) => intestazione.trim()
+      });
+
+      if (risultato.errors && risultato.errors.length > 0 && risultato.data.length === 0) {
+        throw new Error("Errore nella lettura del file CSV.");
+      }
+
+      return risultato.data;
+    }
+
     function creaCardEvento(evento, mappaSedi) {
       const card = document.createElement("article");
       card.className = "event-card";
 
-      if (evento.immagine) {
+      if (evento.immagine && evento.immagine.trim() !== "") {
         const img = document.createElement("img");
-        img.src = evento.immagine;
-        img.alt = evento.immagine_alt || evento.titolo || "";
+        img.src = evento.immagine.trim();
+        img.alt = (evento.immagine_alt || evento.titolo || "").trim();
         img.width = 900;
         img.height = 600;
         card.appendChild(img);
@@ -154,23 +99,30 @@
       meta.className = "event-meta";
       const partiMeta = [
         formattaData(evento.data),
-        evento.orario,
-        evento.categoria
+        evento.orario ? evento.orario.trim() : "",
+        evento.categoria ? evento.categoria.trim() : ""
       ].filter(Boolean);
       meta.textContent = partiMeta.join(" · ");
 
       const titolo = document.createElement("h3");
-      titolo.textContent = evento.titolo || "Appuntamento";
+      titolo.textContent = (evento.titolo || "Appuntamento").trim();
 
       const descrizione = document.createElement("p");
-      descrizione.textContent = evento.descrizione || "";
+      descrizione.textContent = (evento.descrizione || "").trim();
 
       const luogo = document.createElement("p");
       luogo.className = "event-place";
       const etichettaSede = document.createElement("strong");
       etichettaSede.textContent = "Sede: ";
-      const sedeTrovata = mappaSedi.get(evento.sede_id);
-      const nomeSede = sedeTrovata && sedeTrovata.nome ? sedeTrovata.nome : "Sede da definire";
+
+      const chiaveSede = evento.sede_id !== undefined && evento.sede_id !== null
+        ? String(evento.sede_id).trim()
+        : "";
+      const sedeTrovata = mappaSedi.get(chiaveSede);
+      const nomeSede = sedeTrovata && sedeTrovata.nome && sedeTrovata.nome.trim() !== ""
+        ? sedeTrovata.nome.trim()
+        : "Sede da definire";
+
       luogo.appendChild(etichettaSede);
       luogo.appendChild(document.createTextNode(nomeSede));
 
@@ -195,8 +147,8 @@
 
       const mappaSedi = new Map();
       for (const sede of sedi) {
-        if (sede && sede.id !== undefined) {
-          mappaSedi.set(sede.id, sede);
+        if (sede && sede.id !== undefined && String(sede.id).trim() !== "") {
+          mappaSedi.set(String(sede.id).trim(), sede);
         }
       }
 
@@ -214,25 +166,24 @@
 
       try {
         const [resEventi, resSedi] = await Promise.all([
-          fetch("dati/eventi.json"),
-          fetch("dati/sedi.json")
+          fetch(URL_EVENTI_CSV),
+          fetch(URL_SEDI_CSV)
         ]);
 
         if (!resEventi.ok || !resSedi.ok) {
-          throw new Error("Errore nel caricamento dei file dati.");
+          throw new Error("Errore nel caricamento dei fogli CSV.");
         }
 
-        const [eventi, sedi] = await Promise.all([
-          resEventi.json(),
-          resSedi.json()
+        const [testoEventi, testoSedi] = await Promise.all([
+          resEventi.text(),
+          resSedi.text()
         ]);
+
+        const eventi = analizzaCsv(testoEventi);
+        const sedi = analizzaCsv(testoSedi);
 
         renderizzaProgramma(eventi, sedi);
       } catch (errore) {
-        if (window.location.protocol === "file:") {
-          renderizzaProgramma(EVENTI_FALLBACK, SEDI_FALLBACK);
-          return;
-        }
         grigliaEl.innerHTML = "";
         statoEl.textContent = "Impossibile caricare il programma in questo momento. Verifica i file dati o avvia la pagina tramite un server locale.";
       }

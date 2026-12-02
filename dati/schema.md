@@ -8,11 +8,13 @@ Il progetto utilizza due entità:
 
 ## 2. Campi
 
-### Evento (eventi.json)
+Nel CSV tutti i valori arrivano come testo (e in JavaScript `id` e `sede_id` vengono normalizzati come stringhe per il collegamento tra le entità).
+
+### Evento (scheda `eventi` pubblicata in CSV; `dati/eventi.csv` e `dati/eventi.json` come copia)
 
 | Campo | Tipo | Esempio |
 |---|---|---|
-| id | Numero | 1 |
+| id | Testo (identificativo) | "1" |
 | titolo | Stringa | "Lettere in movimento" |
 | data | Data (YYYY-MM-DD) | "2026-06-12" |
 | orario | Stringa (HH:MM) | "10:00" |
@@ -20,25 +22,25 @@ Il progetto utilizza due entità:
 | descrizione | Stringa | "Un incontro su tipografia..." |
 | immagine | Stringa | "assets/lettere-in-movimento.svg" |
 | immagine_alt | Stringa | "Lettere geometriche disposte su una griglia" |
-| sede_id | Numero | 1 |
+| sede_id | Testo (chiave esterna) | "1" |
 
-### Sede (sedi.json)
+### Sede (scheda `sedi` pubblicata in CSV; `dati/sedi.csv` e `dati/sedi.json` come copia)
 
 | Campo | Tipo | Esempio |
 |---|---|---|
-| id | Numero | 1 |
+| id | Testo (identificativo) | "1" |
 | nome | Stringa | "Officina Nord — Sede centrale" |
-| indirizzo | Stringa | "Corso Duca degli Abruzzi 24, Torino" |
+| indirizzo | Stringa | "Torino" |
 
 ## 3. Chiavi primarie
 
-Entrambe le entità hanno una chiave primaria id numerica, univoca all'interno della rispettiva entità e stabile nel tempo.
+Entrambe le entità hanno una chiave primaria `id` univoca all'interno della rispettiva scheda e stabile nel tempo (letta come stringa dal CSV e normalizzata nello script).
 
 ## 4. Relazione tra le entità
 
 Una sede può ospitare più eventi, mentre ogni evento si svolge in una sola sede.
 
-Il campo Evento.sede_id è una chiave esterna che fa riferimento a Sede.id.
+Il campo `Evento.sede_id` è una chiave esterna che fa riferimento a `Sede.id`.
 
 ## 5. Quantità dei dati
 
@@ -47,26 +49,26 @@ Il campo Evento.sede_id è una chiave esterna che fa riferimento a Sede.id.
 
 ## 6. Aggiornamento dei dati
 
-I dati vengono aggiornati modificando i file eventi.json e sedi.json nella repository del progetto. Dopo le modifiche, i file vengono pubblicati insieme al sito tramite il repository.
+I dati vengono aggiornati direttamente nelle schede `eventi` e `sedi` del foglio Google pubblicato sul web (in formato CSV). Chi aggiorna i contenuti interviene sul foglio senza modificare il codice e senza fare commit nella repository: la pagina legge i dati aggiornati dagli indirizzi CSV pubblicati (con Papa Parse). I file in `dati/` restano come copia/riferimento locale.
 
 ## 7. Che cosa mostra la pagina
 
-La pagina Programma mostra le schede dei sei eventi, con titolo, data, orario, categoria, descrizione e immagine. Ogni evento è collegato alla propria sede tramite sede_id, così da visualizzarne il nome e l'indirizzo recuperati da sedi.json.
+La pagina Programma legge eventi e sedi dai due indirizzi CSV pubblicati tramite Papa Parse e mostra le schede dei sei eventi, con titolo, data, orario, categoria, descrizione e immagine. Ogni evento è collegato alla propria sede tramite `sede_id` (normalizzato a stringa), così da visualizzarne il nome recuperato dalle sedi (oppure `"Sede da definire"` se non trovata).
 
-La pagina Info e luoghi presenta le tre sedi del festival, con i relativi indirizzi e la mappa.
+La pagina Info e luoghi presenta le sedi del festival, con i relativi indirizzi, la galleria e la mappa.
 
 ## 8. Schema della relazione Evento–Sede
 
-mermaid
+```mermaid
 erDiagram
     SEDE ||--o{ EVENTO : ospita
     SEDE {
-        int id PK
+        string id PK
         string nome
         string indirizzo
     }
     EVENTO {
-        int id PK
+        string id PK
         string titolo
         date data
         string orario
@@ -74,5 +76,5 @@ erDiagram
         string descrizione
         string immagine
         string immagine_alt
-        int sede_id FK
+        string sede_id FK
     }
